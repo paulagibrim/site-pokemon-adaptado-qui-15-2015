@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal dos Personagens</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="cabecalho-global">
+        <h1>✨ Portal dos Personagens ✨</h1>
+        <nav class="menu-navegacao">
+            <a href="/">🏠 Início</a>
+            <a href="/cadastro">📝 Cadastrar Novo</a>
+            <a href="/colecao">🎒 Minha Coleção</a>
+        </nav>
+    </header>
+
+    <hr class="divisor">
+
+    <main class="conteudo-principal">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="rodape-global">
+        <p>Criado com 🐍 Flask e Jinja2 durante as aulas de programação.</p>
+    </footer>
+
+</body>
+</html>
