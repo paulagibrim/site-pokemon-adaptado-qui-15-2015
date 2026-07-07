@@ -1,9 +1,9 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, session
 import random
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
-
+app.secret_key = 'top_secret_2015'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///pokedex.db'
 db = SQLAlchemy(app)
 
@@ -18,7 +18,12 @@ class Personagem(db.Model): # <- Faz o codigo entender que é tabela
     atk2  = db.Column(db.String(100), nullable=False)
     dano2 = db.Column(db.String(20),  nullable=False)
     desc  = db.Column(db.Text,         nullable=False)
+    id_dono = db.Column(db.Integer, nullable=False)
 
+class Usuario(db.Model):
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user = db.Column(db.String(20), nullable=False)
+    password = db.Column(db.String(30), nullable=False)
 
 
 # Criamos aqui a nossa mochila (que são os personagens cadastrados).
@@ -26,7 +31,8 @@ class Personagem(db.Model): # <- Faz o codigo entender que é tabela
 
 @app.route('/')
 def home():  # put application's code here
-    return render_template('home.html')
+    # return render_template('home.html')
+    redirect('/login')
 
 @app.route('/cadastro')
 def cadastro():
@@ -41,7 +47,8 @@ def novo():
         img=request.form['url'],
         atk1=request.form['ataque1'], dano1=request.form['dano1'],
         atk2=request.form['ataque2'], dano2=request.form['dano2'],
-        desc=request.form['descricao']
+        desc=request.form['descricao'],
+        id_dono = session['usuario_user']
     )
 
     db.session.add(novo_personagem)
@@ -64,13 +71,39 @@ def personagem(id):
 
     return render_template('card.html', personagem=personagem_exemplo)
 
-# @app.route('/achei')
-# def achei_um_pokemon():
-#     # Em vez de uma lista de textos, sorteamos um dicionário inteiro da nossa mochila!
-#     achei_esse = random.choice(mochila_de_pokemons)
+@app.route('/cadastro_usuario', methods = ['GET','POST'])
+def cadastrar_usuario():
+    if request.method == 'POST':
+        user = request.form['user']
+        senha = request.form['senha']
 
-#     # Enviamos o dicionário completo para o template
-#     return render_template('achei.html', personagem_sorteado=achei_esse)
+        novo_usuario = Usuario(user=user, password=senha)
+
+        db.session.add(novo_usuario)
+        db.session.commit()
+    
+        return redirect('/login')
+    
+    else:
+        return render_template('cadastro_usuario.html')
+
+@app.route('/login', methods = ['GET', 'POST'])
+def login():
+    erro = ''
+    if request.method == 'POST':
+        user_form = request.form['user']
+        senha_form = request.form['senha']
+
+        usuarios_db = Usuario.query.all()
+        for usuario in usuarios_db:
+            if user_form == usuario.user and senha_form == usuario.senha:
+                session['usuario_user'] = usuario.user   # salva na session
+                return redirect('/colecao')
+
+        erro = 'Usuário ou senha incorretos'
+        return render_template('login.html', erro=erro)
+    else:
+        return render_template('login.html')
 
 @app.route('/achei')
 def achei_um_pokemon():
@@ -90,7 +123,7 @@ def achei_um_pokemon():
 
 
 with app.app_context():
-    db.create_all() # cria o pokedex.db e a tabela personagem
+    db.create_all() # cria o pokedex.db e todas as tabelas
 
     if Personagem.query.count() == 0:
         iniciais = [
@@ -103,7 +136,8 @@ with app.app_context():
                 dano1='90',
                 atk2='Relâmpago', 
                 dano2='30',
-                desc='Pikachu armazena energia elétrica em suas bochechas.'
+                desc='Pikachu armazena energia elétrica em suas bochechas.',
+                id_dono = -1
             ),
             Personagem(
                 nome='Charmander', 
@@ -114,7 +148,8 @@ with app.app_context():
                 dano1='40',
                 atk2='Lança-Chamas', 
                 dano2='80',
-                desc='A chama na ponta de sua cauda indica como ele está se sentindo.' 
+                desc='A chama na ponta de sua cauda indica como ele está se sentindo.',
+                id_dono = -1
             )
         ]
 

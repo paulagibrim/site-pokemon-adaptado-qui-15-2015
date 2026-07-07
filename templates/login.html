@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="formulario-personagem" style="max-width:400px;">
+    <h2>Entrar no Portal</h2>
+
+    {% if erro %}
+      <p style="color:#ff5252; font-weight:bold;">{{ erro }}</p>
+    {% endif %}
+
+    <form action="/" method="POST">
+      <label for="user">Usuário:</label><br>
+      <input type="text" id="user" name="user"
+             placeholder="Digite o usuário" required><br><br>
+
+      <label for="senha">Senha:</label><br>
+      <input type="password" id="senha" name="senha"
+             placeholder="Digite a senha" required><br><br>
+
+      <button type="submit" class="btn-salvar">Entrar</button>
+    </form>
+
+    <br><a href="/cadastro_usuario">Criar uma conta</a>
+  </div>
+{% endblock %}
