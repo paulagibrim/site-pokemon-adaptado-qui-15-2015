@@ -126,6 +126,7 @@ a {
 
 .formulario-personagem input[type="text"],
 .formulario-personagem input[type="url"],
+.formulario-personagem input[type="password"],
 .formulario-personagem textarea {
     width: 100%;
     padding: 10px;

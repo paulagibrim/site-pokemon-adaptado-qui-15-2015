@@ -26,13 +26,60 @@ class Usuario(db.Model):
     password = db.Column(db.String(30), nullable=False)
 
 
-# Criamos aqui a nossa mochila (que são os personagens cadastrados).
-# Cada vez que cadastrarmos um novo personagem, vamos adicionar aqui.
+############## NOVO CÓDIGO, GALERA #################
+# Explicação: Essa função roda ANTES de toda e qualquer página ser aberta,
+# não importa qual rota foi chamada.
+#
+# O que ela faz, passo a passo:
+#   1. Descobre qual página o usuário está tentando abrir
+#      (request.endpoint).
+#   2. Se essa página estiver na lista de páginas livres
+#      (rotas_publicas) — como a tela de login ou de criar
+#      conta — deixa passar direto, sem checar nada.
+#   3. Se não estiver na lista livre, verifica se existe
+#      'usuario_user' guardado na sessão (ou seja, se a
+#      pessoa já fez login antes).
+#      - Se sim: deixa continuar normalmente.
+#      - Se não: manda a pessoa pra tela de login
+#        (redirect('/login')) antes mesmo de rodar o
+#        código da página que ela pediu.
+#
+@app.before_request
+def exigir_login():
+    rotas_publicas = ['login', 'cadastrar_usuario', 'static']
+    if request.endpoint not in rotas_publicas and 'usuario_user' not in session:
+        return redirect('/login')
+#  
+# ###### # ###### #                                           # ###### # ##### #
+# Explicação: Quando a pessoa clica no botão "Sair", o navegador chama
+# essa rota (/logout).
+#
+# O que ela faz, passo a passo:
+#   1. Apaga 'usuario_user' de dentro da sessão — é como
+#      tirar a pulseirinha que provava que a pessoa tinha
+#      feito login. O segundo argumento (None) só evita
+#      erro caso essa informação já não esteja lá.
+#   2. Manda a pessoa de volta pra tela de login
+#      (redirect('/login')).
+#
+# A partir daqui, como não existe mais 'usuario_user' na
+# sessão, a função exigir_login() (que roda antes de toda
+# página) volta a bloquear o acesso — a pessoa precisa
+# fazer login de novo pra continuar navegando no site.
+#
+@app.route('/logout')
+def logout():
+    session.pop('usuario_user', None)
+    return redirect('/login')
+#
+#####################################################
 
-@app.route('/')
+
+
+@app.route('/', methods=['GET','POST'])
 def home():  # put application's code here
     # return render_template('home.html')
-    redirect('/login')
+    return render_template('home.html')
 
 @app.route('/cadastro')
 def cadastro():
@@ -96,7 +143,7 @@ def login():
 
         usuarios_db = Usuario.query.all()
         for usuario in usuarios_db:
-            if user_form == usuario.user and senha_form == usuario.senha:
+            if user_form == usuario.user and senha_form == usuario.password:
                 session['usuario_user'] = usuario.user   # salva na session
                 return redirect('/colecao')
 
